@@ -1,42 +1,23 @@
-# Windows + Linux Mint Dual-Boot & WiFi Auditing Setup Guide
+# Windows + Linux Mint Dual-Boot Setup Guide (with WhiteSur macOS Theme)
 
-A complete, battle-tested walkthrough for dual-booting Linux Mint alongside Windows on a laptop with an **Nvidia Optimus (Intel + Nvidia) GPU** and a **Windows Dynamic Disk** gotcha — plus setting up WiFi security auditing tools and a macOS-style desktop theme.
-
-> ⚠️ **Legal note:** WiFi auditing tools (aircrack-ng, mdk4, Airgorah) are for testing networks **you own or have explicit permission to test**. Deauthing or cracking networks you don't own is illegal in most countries, regardless of success.
+A complete, battle-tested walkthrough for dual-booting Linux Mint alongside Windows on a laptop with an **Nvidia Optimus (Intel + Nvidia) GPU** and a **Windows Dynamic Disk** gotcha — plus setting up a macOS-style WhiteSur theme afterward.
 
 ---
 
 ## Table of Contents
-1. [About Airgorah (WiFi Auditing Tool)](#1-about-airgorah-wifi-auditing-tool)
-2. [Disk Cleanup Before Dual-Boot](#2-disk-cleanup-before-dual-boot)
-3. [The Dynamic Disk Gotcha (Important!)](#3-the-dynamic-disk-gotcha-important)
-4. [Creating the Partition for Linux](#4-creating-the-partition-for-linux)
-5. [Ventoy — Multi-ISO USB Boot](#5-ventoy--multi-iso-usb-boot)
-6. [Choosing a Distro](#6-choosing-a-distro)
-7. [Installing Linux Mint](#7-installing-linux-mint)
-8. [BIOS, Secure Boot & Boot Order (Lenovo)](#8-bios-secure-boot--boot-order-lenovo)
-9. [Why Windows Keeps Asking to Reset Your PIN](#9-why-windows-keeps-asking-to-reset-your-pin)
-10. [Nvidia Driver Setup in Mint](#10-nvidia-driver-setup-in-mint)
-11. [WhiteSur Theme — Make Linux Look Like macOS](#11-whitesur-theme--make-linux-look-like-macos)
-12. [Installing WiFi Auditing Tools](#12-installing-wifi-auditing-tools)
+1. [Disk Cleanup Before Dual-Boot](#1-disk-cleanup-before-dual-boot)
+2. [The Dynamic Disk Gotcha (Important!)](#2-the-dynamic-disk-gotcha-important)
+3. [Creating the Partition for Linux](#3-creating-the-partition-for-linux)
+4. [Ventoy — Multi-ISO USB Boot](#4-ventoy--multi-iso-usb-boot)
+5. [Choosing a Distro](#5-choosing-a-distro)
+6. [Installing Linux Mint](#6-installing-linux-mint)
+7. [BIOS, Secure Boot & Boot Order (Lenovo)](#7-bios-secure-boot--boot-order-lenovo)
+8. [Nvidia Driver Setup in Mint](#8-nvidia-driver-setup-in-mint)
+9. [WhiteSur Theme — Make Linux Look Like macOS](#9-whitesur-theme--make-linux-look-like-macos)
 
 ---
 
-## 1. About Airgorah (WiFi Auditing Tool)
-
-[Airgorah](https://github.com/martin-olivier/airgorah) is a Rust/GTK4 WiFi security auditing GUI for Linux. It wraps the `aircrack-ng` toolkit to:
-- Scan nearby WiFi networks and connected clients
-- Perform deauthentication attacks (kicks a device off a network to force a reconnect)
-- Capture WPA handshakes/PMKIDs
-- Crack passwords from captured handshakes (wordlist or brute-force, done **offline**)
-
-**What it does NOT do:** it does not bypass or "hack into" a network without the actual password. It only recovers a password that is *weak enough* to guess via dictionary/brute-force against a captured handshake. Strong random passwords (12+ chars) are practically uncrackable this way. WPA3 networks aren't vulnerable to this specific technique (uses SAE instead of a crackable 4-way handshake).
-
-Supported distros (per the [Airgorah wiki](https://github.com/martin-olivier/airgorah/wiki/Installation)): Ubuntu, Kali, Parrot OS, Pop!_OS, Linux Mint (Debian-family), Fedora/CentOS/Oracle (RedHat-family), Manjaro/EndeavourOS/Artix (Arch-family).
-
----
-
-## 2. Disk Cleanup Before Dual-Boot
+## 1. Disk Cleanup Before Dual-Boot
 
 Before carving out space for Linux, it's worth clearing safe-to-delete cache/junk first:
 
@@ -56,11 +37,11 @@ Before carving out space for Linux, it's worth clearing safe-to-delete cache/jun
 
 **Leave alone:** `WinSxS` (Windows component store), `pagefile.sys`, installed `Program Files`, Android SDK `Sdk` folder if you use Android Studio, `AppData\Local\Packages` (Windows Store app sandboxes).
 
-**Tip:** Windows PowerShell's `Get-ChildItem -Recurse | Measure-Object` is painfully slow on folders with huge file counts (browser caches, node_modules). Use `robocopy <path> NUL /L /S /NFL /NDL /NJH /BYTES` instead — it's dramatically faster for just counting sizes.
+**Tip:** PowerShell's `Get-ChildItem -Recurse | Measure-Object` is painfully slow on folders with huge file counts (browser caches, node_modules). Use `robocopy <path> NUL /L /S /NFL /NDL /NJH /BYTES` instead — it's dramatically faster for just counting sizes.
 
 ---
 
-## 3. The Dynamic Disk Gotcha (Important!)
+## 2. The Dynamic Disk Gotcha (Important!)
 
 If you have a **second physical disk** you want to use for Linux, check whether it's a **Basic** or **Dynamic** disk first — this bit us hard during setup.
 
@@ -89,7 +70,7 @@ If you see entries like `GPT: Logical Disk Manager Data` / `GPT: Logical Disk Ma
 
 ---
 
-## 4. Creating the Partition for Linux
+## 3. Creating the Partition for Linux
 
 Once your target disk is a clean Basic GPT disk with unallocated space:
 
@@ -100,7 +81,7 @@ Once your target disk is a clean Basic GPT disk with unallocated space:
 
 ---
 
-## 5. Ventoy — Multi-ISO USB Boot
+## 4. Ventoy — Multi-ISO USB Boot
 
 [Ventoy](https://www.ventoy.net/) turns a single USB stick into a multi-boot launcher. Install it once on a USB drive, then just **drag-and-drop `.iso` files onto it** — no re-flashing per distro. On boot, Ventoy shows a menu of every ISO on the stick.
 
@@ -111,16 +92,12 @@ To swap distros, just delete the old `.iso` and copy a new one on — that's it.
 
 ---
 
-## 6. Choosing a Distro
-
-All of these are confirmed-compatible with Airgorah / standard WiFi auditing tools (all just need `apt install aircrack-ng mdk4`):
+## 5. Choosing a Distro
 
 | Distro | Best for |
 |---|---|
-| **Kali Linux** | Security tools preinstalled, purpose-built for pentesting |
-| **Parrot OS (Security Edition)** | Same tool catalog as Kali, arguably more polished/stable as daily driver |
-| **Ubuntu** | Best general daily-driver, huge community support |
 | **Linux Mint** | Most recommended "just works" distro, very stable, great community |
+| **Ubuntu** | Best general daily-driver, huge community support |
 | **Zorin OS** | Ubuntu-based, has a built-in macOS-style layout option |
 | **elementary OS** | Most iOS/macOS-like out of the box (Pantheon desktop), smaller community |
 | **Deepin OS** | Closest visual clone of macOS (dock + Control Center), Debian-based |
@@ -129,7 +106,7 @@ All of these are confirmed-compatible with Airgorah / standard WiFi auditing too
 
 ---
 
-## 7. Installing Linux Mint
+## 6. Installing Linux Mint
 
 1. Download the Cinnamon Edition ISO from [linuxmint.com/download.php](https://linuxmint.com/download.php)
 2. Copy it onto your Ventoy USB stick
@@ -144,11 +121,11 @@ All of these are confirmed-compatible with Airgorah / standard WiFi auditing too
 9. **Bootloader device**: make sure it targets the disk with your Windows EFI partition (not the second disk) so GRUB installs correctly and detects Windows automatically
 10. Install Now → confirm → set timezone, username/password → finish → restart, remove USB
 
-> **Nvidia Optimus live-boot tip:** if the live USB shows a black screen or freezes at the splash, press `e` at Mint's boot menu, find the `quiet splash` line, add ` nomodeset` after it, then boot with `F10`/`Ctrl+X`. Fix this permanently after install via the real Nvidia driver (see section 10).
+> **Nvidia Optimus live-boot tip:** if the live USB shows a black screen or freezes at the splash, press `e` at Mint's boot menu, find the `quiet splash` line, add ` nomodeset` after it, then boot with `F10`/`Ctrl+X`. Fix this permanently after install via the real Nvidia driver (see section 8).
 
 ---
 
-## 8. BIOS, Secure Boot & Boot Order (Lenovo)
+## 7. BIOS, Secure Boot & Boot Order (Lenovo)
 
 **Keys (Lenovo IdeaPad Gaming and similar):**
 - Boot menu (one-time USB boot): `F12` (or `Fn+F12`)
@@ -171,20 +148,7 @@ All of these are confirmed-compatible with Airgorah / standard WiFi auditing too
 
 ---
 
-## 9. Why Windows Keeps Asking to Reset Your PIN
-
-This is expected security behavior, not a bug. Windows Hello PIN is cryptographically bound to your **TPM's record of the trusted boot state** (Measured Boot) — which bootloader ran, Secure Boot status, etc.
-
-Any of these will invalidate your PIN and force a password + PIN reset:
-- Toggling Secure Boot on/off
-- Installing a new bootloader (GRUB) into the chain
-- Changing BIOS boot order in a way that alters the trusted chain
-
-**This settles down once your configuration stops changing.** Picking different OSes from the GRUB menu day-to-day does **not** re-trigger this — only actual BIOS/bootloader-level changes do. Expect one PIN reset per actual configuration change, then it stops.
-
----
-
-## 10. Nvidia Driver Setup in Mint
+## 8. Nvidia Driver Setup in Mint
 
 1. Open **"Driver Manager"** from the Mint menu (preinstalled GUI tool)
 2. It scans and lists available Nvidia driver versions for your GPU
@@ -194,7 +158,7 @@ No manual `.run` file installation needed — Mint's repos carry tested driver p
 
 ---
 
-## 11. WhiteSur Theme — Make Linux Look Like macOS
+## 9. WhiteSur Theme — Make Linux Look Like macOS
 
 [WhiteSur GTK Theme](https://github.com/vinceliuice/WhiteSur-gtk-theme) (MIT licensed, actively maintained) gives Linux a macOS Big Sur/Monterey look: dock, traffic-light window buttons, translucent blur, macOS-style file manager chrome.
 
@@ -220,23 +184,3 @@ sudo apt install plank -y
 **Apply it:** Menu → Preferences → Themes → select WhiteSur for window borders/icons/controls. Launch `plank` for the dock, and add it to **Startup Applications** so it runs on login.
 
 **Why it's safe:** the theme/icons install only into `~/.themes` and `~/.icons` (your home folder, not system files) — fully reversible with `./install.sh -r`. Plank is a normal app from the standard repos. (Skip the optional GDM login-theme and Firefox-theme steps from the repo's README unless you specifically want them — more system reach for less benefit.)
-
----
-
-## 12. Installing WiFi Auditing Tools
-
-```bash
-sudo apt install aircrack-ng mdk4 -y
-```
-
-**Optionally, install Airgorah itself** (GUI wrapper) — check the [latest release](https://github.com/martin-olivier/airgorah/releases/latest) for the current version number:
-```bash
-wget https://github.com/martin-olivier/airgorah/releases/latest/download/airgorah_<version>_amd64.deb
-sudo apt install ./airgorah_<version>_amd64.deb
-```
-
-Remember: only test networks you own or have explicit permission to test.
-
----
-
-*Guide compiled from a real dual-boot setup session — every step here was actually hit and solved, including the Dynamic Disk gotcha, Secure Boot violation, and the PIN-reset confusion.*
